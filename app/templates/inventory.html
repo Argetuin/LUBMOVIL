@@ -1,0 +1,344 @@
+{% extends "base.html" %}
+
+{% block title %}Inventario | LubMovil{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 col-xl-10 offset-xl-1">
+
+        <!-- Encabezado de Sección -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="h3 fw-bold text-dark mb-0">Gestión de Inventario</h1>
+                <p class="text-muted mb-0">Control de bultos y costos unitarios.</p>
+            </div>
+            {% if user and user.role == 'admin' %}
+            <button class="btn btn-primary fw-bold shadow-sm d-flex align-items-center" id="btn-open-add-product"
+                data-bs-toggle="modal" data-bs-target="#addProductModal">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor"
+                    class="bi bi-plus-lg me-2" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd"
+                        d="M8 2a.5.5 0 0 1 .5.5v5h5a.5.5 0 0 1 0 1h-5v5a.5.5 0 0 1-1 0v-5h-5a.5.5 0 0 1 0-1h5v-5A.5.5 0 0 1 8 2Z" />
+                </svg>
+                Cargar Nuevo Bulto
+            </button>
+            {% endif %}
+        </div>
+
+        <!-- Tabla de Productos -->
+        <div class="card shadow-sm border-0 rounded-3">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="bg-light text-dark">
+                            <tr>
+                                <th class="ps-4 py-3">Producto</th>
+                                <th class="py-3">Stock (Unid)</th>
+                                <th class="py-3">Cajas (Bultos)</th>
+                                <th class="py-3">Costo Caja (USD)</th>
+                                <th class="py-3">Costo Unit (USD)</th>
+                                <th class="py-3 text-center">Precio Ref (Bs)</th>
+                                <th class="py-3 pe-4 text-end">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Cargando...</span>
+                                    </div>
+                                    <p class="mt-2 text-muted">Obteniendo inventario...</p>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Modal para Registrar / Editar Producto -->
+<div class="modal fade" id="addProductModal" tabindex="-1" aria-labelledby="addProductModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-dark text-white p-4">
+                <h5 class="modal-title fw-bold" id="addProductModalLabel">Cargar Nuevo Bulto / Producto</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="productForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Nombre del Aceite / Insumo</label>
+                        <input type="text" class="form-control" id="prod-name" placeholder="Ej: Mineral 20W50 - Marca X"
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Descripción (Opcional)</label>
+                        <textarea class="form-control" id="prod-desc" rows="2"
+                            placeholder="Detalles adicionales..."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Unidades por Caja</label>
+                            <select class="form-select" id="prod-units" required>
+                                <option value="12" selected>12 Unidades</option>
+                                <option value="6">6 Unidades</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Precio Caja (USD)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="prod-price" placeholder="0.00"
+                                    required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="alert alert-info py-2 d-flex align-items-center mb-0 mt-2 border-0 bg-opacity-10 text-primary"
+                        style="background-color: rgba(13, 110, 253, 0.1);">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                            class="bi bi-calculator me-2" viewBox="0 0 16 16">
+                            <path
+                                d="M12 1a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2a1 1 0 0 1 1-1h8zM4 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H4z" />
+                            <path
+                                d="M4 2.5a.5.5 0 0 1 .5-.5h7a.5.5 0 0 1 .5.5v2a.5.5 0 0 1-.5.5h-7a.5.5 0 0 1-.5-.5v-2zm0 4a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm3-6a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-1zm0 3a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v4a.5.5 0 0 1-.5.5h-1a.5.5 0 0 1-.5-.5v-4z" />
+                        </svg>
+                        <span class="small fw-medium">Costo unitario sugerido: <span
+                                id="suggested-cost">$0.00</span></span>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer p-4 pt-0 border-0">
+                <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="save-product-btn" class="btn btn-dark fw-bold px-4">Guardar Registro</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Cargar Bulto (Añadir Stock) -->
+<div class="modal fade" id="addStockModal" tabindex="-1" aria-labelledby="addStockModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-lg">
+            <div class="modal-header bg-success text-white p-4">
+                <h5 class="modal-title fw-bold" id="addStockModalLabel">Cargar Nuevo Bulto</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"
+                    aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">Registrar la llegada de una caja para: <strong id="stock-prod-name">---</strong></p>
+                <form id="addStockForm">
+                    <input type="hidden" id="stock-prod-id">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Unidades en esta Caja</label>
+                            <input type="number" class="form-control" id="stock-units-add" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label fw-semibold">Precio de esta Caja (USD)</label>
+                            <div class="input-group">
+                                <span class="input-group-text">$</span>
+                                <input type="number" step="0.01" class="form-control" id="stock-price-add"
+                                    placeholder="0.00" required>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer p-4 pt-0 border-0">
+                <button type="button" class="btn btn-light fw-bold" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" id="save-stock-btn" class="btn btn-success fw-bold px-4">Confirmar Carga</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        console.log("LubMovil: Inicializando Inventario...");
+        let exchangeRate = 1.0;
+        let editingProductId = null;
+
+        const prodUnits = document.getElementById('prod-units');
+        const prodPrice = document.getElementById('prod-price');
+        const suggestedCost = document.getElementById('suggested-cost');
+        const tbody = document.getElementById('inventory-table-body');
+
+        // 1. Calculadora de costo sugerido
+        function updateSuggestedCost() {
+            const units = parseInt(prodUnits.value);
+            const price = parseFloat(prodPrice.value);
+            if (units > 0 && price > 0) {
+                suggestedCost.textContent = `$${(price / units).toFixed(2)}`;
+            } else {
+                suggestedCost.textContent = `$0.00`;
+            }
+        }
+        prodUnits.addEventListener('change', updateSuggestedCost);
+        prodPrice.addEventListener('input', updateSuggestedCost);
+
+        // 2. Cargar tasa de cambio
+        function fetchRate() {
+            return fetch('/api/v1/dolar-rates')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.oficial && data.oficial.tasa) {
+                        exchangeRate = parseFloat(data.oficial.tasa);
+                        console.log("LUB-MOVIL: Tasa oficial cargada:", exchangeRate);
+                    }
+                })
+                .catch(err => console.error("Error al obtener tasa:", err));
+        }
+
+        // 3. Cargar inventario
+        function loadInventory() {
+            fetch('/api/v1/products/')
+                .then(res => res.json())
+                .then(data => {
+                    tbody.innerHTML = "";
+                    if (data.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center py-4 text-muted">No hay productos registrados.</td></tr>';
+                        return;
+                    }
+
+                    data.forEach(prod => {
+                        const priceBs = (prod.unit_cost_usd * exchangeRate).toFixed(2).replace('.', ',');
+                        const boxes = (prod.stock_units / prod.units_per_box).toFixed(1);
+
+                        const isAdmin = {% if user and user.role == 'admin' %} true {% else %} false {% endif %};
+
+        let actions = '';
+        if (isAdmin) {
+            actions = `
+                                <div class="d-flex justify-content-end gap-2">
+                                    <button class="btn btn-sm btn-success border-0 p-1 add-stock-btn" 
+                                            data-id="${prod.id}" data-name="${prod.name}" data-units="${prod.units_per_box}" data-price="${prod.box_price_usd}" title="Cargar Bulto (+)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" class="bi bi-plus-square-fill" viewBox="0 0 16 16">
+                                            <path d="M2 0a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V2a2 2 0 0 0-2-2H2zm6.5 4.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3a.5.5 0 0 1 1 0z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-dark border-0 p-1 edit-btn" 
+                                            data-id="${prod.id}" data-name="${prod.name}" data-desc="${prod.description}" data-units="${prod.units_per_box}" data-price="${prod.box_price_usd}" title="Editar">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-pencil-square" viewBox="0 0 16 16">
+                                            <path d="M15.502 1.94a.5.5 0 0 1 0 .706L14.459 3.69l-2-2L13.502.646a.5.5 0 0 1 .707 0l1.293 1.293zm-1.75 2.456-2-2L4.939 9.21a.5.5 0 0 0-.121.196l-.805 2.414a.25.25 0 0 0 .316.316l2.414-.805a.5.5 0 0 0 .196-.12l6.813-6.814z"/>
+                                            <path fill-rule="evenodd" d="M1 13.5A1.5 1.5 0 0 0 2.5 15h11a1.5 1.5 0 0 0 1.5-1.5v-6a.5.5 0 0 0-1 0v6a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5v-11a.5.5 0 0 1 .5-.5H9a.5.5 0 0 0 0-1H2.5A1.5 1.5 0 0 0 1 2.5v11z"/>
+                                        </svg>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger border-0 p-1 delete-btn" data-id="${prod.id}" title="Eliminar">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-trash3" viewBox="0 0 16 16">
+                                            <path d="M6.5 1h3a.5.5 0 0 1 .5.5v1H6v-1a.5.5 0 0 1 .5-.5ZM11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3A1.5 1.5 0 0 0 5 1.5v1H2.506a.58.58 0 0 0-.01 0H1.5a.5.5 0 0 0 0 1h.538l.853 10.66A2 2 0 0 0 4.885 16h6.23a2 2 0 0 0 1.994-1.84l.853-10.66h.538a.5.5 0 0 0 0-1h-.995a.59.59 0 0 0-.01 0H11Zm1.958 1-.846 10.58a1 1 0 0 1-.997.92h-6.23a1 1 0 0 1-.997-.92L3.042 3.5h9.916Zm-7.487 1a.5.5 0 0 1 .528.47l.5 8.5a.5.5 0 0 1-.998.06L5 5a.5.5 0 0 1 .5-.5Zm3.333 0a.5.5 0 0 1 .493.448l.5 8.5a.5.5 0 0 1-.998.06l-.5-8.5a.5.5 0 0 1 .505-.552ZM11 5a.5.5 0 0 1 .558.49l-.5 8.5a.5.5 0 0 1-.998-.06l.5-8.5a.5.5 0 0 1 .54-.43Z"/>
+                                        </svg>
+                                    </button>
+                                </div>`;
+        }
+
+        const row = `
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">${prod.name}</td>
+                                <td><span class="badge bg-secondary rounded-pill">${prod.stock_units} Unid</span></td>
+                                <td>${boxes} Cajas</td>
+                                <td>$${prod.box_price_usd.toFixed(2)}</td>
+                                <td class="fw-bold">$${prod.unit_cost_usd.toFixed(2)}</td>
+                                <td class="text-center font-monospace"><span class="fw-bold text-primary">${priceBs} Bs</span></td>
+                                <td class="pe-4 text-end">${actions}</td>
+                            </tr>
+                        `;
+        tbody.innerHTML += row;
+    });
+
+    // Eventos dinámicos
+    document.querySelectorAll('.add-stock-btn').forEach(btn => btn.onclick = () => openAddStockModal(btn.dataset));
+    document.querySelectorAll('.edit-btn').forEach(btn => btn.onclick = () => openEditModal(btn.dataset));
+    document.querySelectorAll('.delete-btn').forEach(btn => btn.onclick = () => confirmDelete(btn.dataset.id));
+                });
+        }
+
+    // 4. Modal para Cargar Stock
+    function openAddStockModal(data) {
+        document.getElementById('stock-prod-id').value = data.id;
+        document.getElementById('stock-prod-name').textContent = data.name;
+        document.getElementById('stock-units-add').value = data.units;
+        document.getElementById('stock-price-add').value = data.price;
+        new bootstrap.Modal(document.getElementById('addStockModal')).show();
+    }
+
+    document.getElementById('save-stock-btn').onclick = () => {
+        const id = document.getElementById('stock-prod-id').value;
+        const data = {
+            units_to_add: parseInt(document.getElementById('stock-units-add').value),
+            new_box_price_usd: parseFloat(document.getElementById('stock-price-add').value)
+        };
+        if (!data.units_to_add || !data.new_box_price_usd) return alert("Completa los campos.");
+
+        fetch(`/api/v1/products/${id}/add-stock`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+        }).then(res => {
+            if (res.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('addStockModal')).hide();
+                loadInventory();
+            } else alert("Error al cargar stock.");
+        });
+    };
+
+    // 5. Modal para Crear/Editar Producto
+    function openEditModal(data) {
+        editingProductId = data.id;
+        document.getElementById('addProductModalLabel').textContent = "Editar Producto / Bulto";
+        document.getElementById('prod-name').value = data.name;
+        document.getElementById('prod-desc').value = data.desc === 'null' ? '' : data.desc;
+        prodUnits.value = data.units;
+        prodPrice.value = data.price;
+        updateSuggestedCost();
+        new bootstrap.Modal(document.getElementById('addProductModal')).show();
+    }
+
+    document.getElementById('save-product-btn').onclick = () => {
+        const productData = {
+            name: document.getElementById('prod-name').value,
+            description: document.getElementById('prod-desc').value,
+            units_per_box: parseInt(prodUnits.value),
+            box_price_usd: parseFloat(prodPrice.value)
+        };
+        if (!productData.name || !productData.box_price_usd) return alert("Faltan campos obligatorios.");
+
+        const url = editingProductId ? `/api/v1/products/${editingProductId}` : '/api/v1/products/';
+        const method = editingProductId ? 'PUT' : 'POST';
+
+        fetch(url, {
+            method: method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(productData)
+        }).then(res => {
+            if (res.ok) {
+                bootstrap.Modal.getInstance(document.getElementById('addProductModal')).hide();
+                loadInventory();
+            } else alert("Error al guardar.");
+        });
+    };
+
+    function confirmDelete(id) {
+        if (confirm("¿Borrar permanentemente?")) {
+            fetch(`/api/v1/products/${id}`, { method: 'DELETE' }).then(res => {
+                if (res.ok) loadInventory();
+            });
+        }
+    }
+
+    // Limpieza de modal al cerrar
+    document.getElementById('addProductModal').addEventListener('hidden.bs.modal', function () {
+        editingProductId = null;
+        document.getElementById('addProductModalLabel').textContent = "Cargar Nuevo Bulto / Producto";
+        document.getElementById('productForm').reset();
+        suggestedCost.textContent = `$0.00`;
+    });
+
+    // Inicio
+    fetchRate().then(loadInventory);
+    });
+</script>
+{% endblock %}

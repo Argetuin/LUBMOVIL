@@ -1,0 +1,12 @@
+venv/
+database.db
+.env
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.db
+.sqlite3
+tmp_mock_rates.py
+check_db.py
+test_rbac.py

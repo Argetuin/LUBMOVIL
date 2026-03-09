@@ -1,0 +1,37 @@
+/* 
+ * LUB-MOVIL ESTILOS BASE 
+ * Foco: Rendimiento Carga (Redes 4G) e Interfaces Mobile-First 
+ */
+
+body {
+    /* Tipografías nativas del sistema operativo para evitar fuentes externas */
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: #212529;
+    background-color: #f4f6f8; /* Gris muy pálido para disminuir fatiga visual bajo sol */
+}
+
+/* 
+ * RESTRICCIÓN TÁCTIL (Apple/Google Guidelines)
+ * Todos los elementos de interacción deben ser cómodos sin forzar puntería.
+ */
+button, .btn, input, select, textarea, .nav-link {
+    min-height: 44px;
+}
+
+/* 
+ * UTILIDADES DE TEXTO
+ * Ligeras correcciones para lectura bajo sol directo.
+ */
+.tracking-wide {
+    letter-spacing: 0.05em;
+}
+
+/* Alta legibilidad en cajas de input */
+input.form-control, select.form-select {
+    font-size: 16px; /* Evita auto-zoom en iOS Safari */
+    border-width: 2px;
+}
+input.form-control:focus, select.form-select:focus {
+    border-color: #0d6efd;
+    box-shadow: none;
+}

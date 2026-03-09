@@ -1,0 +1,11 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+jinja2
+python-multipart
+requests
+pydantic-settings
+python-dotenv
+passlib[bcrypt]
+bcrypt==3.2.0
+python-jose[cryptography]
